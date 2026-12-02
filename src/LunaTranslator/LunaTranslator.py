@@ -188,6 +188,8 @@ class BASEOBJECT(QObject):
     ocr_style_sync = pyqtSignal(str)
     # 范围框右键菜单切换 鼠标穿透 -> 同步设置页开关（btn.setChecked）
     ocr_mousetransp_sync = pyqtSignal(bool)
+    # 主窗口右键菜单切换 附加浏览器插件 -> 同步设置页引擎卡里的开关
+    webview_loadext_sync = pyqtSignal(bool)
 
     def connectsignal(self, signal: pyqtBoundSignal, callback):
         if signal in self.__cachesignal:
@@ -1342,6 +1344,17 @@ class BASEOBJECT(QObject):
                         translatorsetting.pop(key)
                     except:
                         pass
+            # 清理 rank 中已不存在的引擎项（如被删除的多实例 uuid）：它们
+            # 不会被 commonloader_warp 移除（只遍历存在的引擎），却一直占着
+            # 优先级序号，使自动切换条件 thisp==max(thisps) 永不成立
+            rankkey = {
+                "cishu": "cishuvisrank",
+                "fanyi": "fix_translate_rank_rank",
+            }.get(fanyiorcishu)
+            if rankkey:
+                for key in list(globalconfig[rankkey]):
+                    if key not in globalconfig[fanyiorcishu]:
+                        globalconfig[rankkey].remove(key)
             for key in globalconfig[fanyiorcishu]:
                 self.commonloader_warp(fanyiorcishu, dictobject, initmethod, key)
 

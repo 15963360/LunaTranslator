@@ -44,6 +44,7 @@ from ctypes import (
     c_float,
 )
 from ctypes.wintypes import DWORD, LPCWSTR
+from myutils.shape_arabic_line import has_arabic, shape_arabic_line
 
 
 class HOSTINFO:
@@ -450,7 +451,7 @@ class texthook(basetext):
     def QueryThreadHistory(self, tp, _latest=False):
         ret = []
         self.Luna_QueryThreadHistory(tp, _latest, QueryHistoryCallback(ret.append))
-        return ret[0]
+        return ret[0] if ret else None
 
     def removeproc(self, pid):
         if pid not in self.pids[self.gameuid]:
@@ -589,11 +590,14 @@ class texthook(basetext):
         self.Luna_EmbedCallback(tp, text, trans)
 
     def splitembedlines(self, trans: str):
-        if len(trans) and self.embedconfig.get("limittextlength_use", False):
-            length = self.embedconfig.get("limittextlength_length", 40)
+        if not len(trans):
+            return trans
+        has_ar = has_arabic(trans)
+        if self.embedconfig.get("limittextlength_use", False) or has_ar:
+            length = self.embedconfig.get("limittextlength_length", 40) or 40
             lines = trans.split("\n")
             newlines = []
-            space = getlangtgt().space
+            space = " " if has_ar else getlangtgt().space
             for line in lines:
                 words = line.split(space) if space else line
                 i = 0
@@ -608,6 +612,12 @@ class texthook(basetext):
                         i += 1
                     newlines.append(space.join(frags))
             trans = "\n".join(newlines)
+        if has_ar:
+            trans = "\n".join(shape_arabic_line(line) for line in trans.split("\n"))
+            if self.embedconfig.get("displaymode", 0) == 1 and not trans.startswith(
+                "\n"
+            ):
+                trans = "\n" + trans
         return trans
 
     @threader
@@ -629,7 +639,7 @@ class texthook(basetext):
                 2,  # static_data["charsetmap"][globalconfig['embedded']['changecharset_charset']]
                 False,  # globalconfig['embedded']['changecharset']
                 (
-                    self.embedconfig.get("changefont_font", "")
+                    self.embedconfig.get("changefont_font", QFont().family())
                     if self.embedconfig.get("changefont", False)
                     else ""
                 ),

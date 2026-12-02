@@ -11,6 +11,7 @@
 #include "engine32/LCScript.h"
 #include "engine32/Hug.h"
 #include "engine32/TEANAM.h"
+#include "engine32/CODEPINK.h"
 #include "engine32/Seraphim.h"
 #include "engine32/ArcSystemWorks.h"
 #include "engine32/TERIOS.h"
@@ -26,6 +27,7 @@
 #include "engine32/MBSTRUTH.h"
 #include "engine32/ONScripterru.h"
 #include "engine32/ADVSystem.h"
+#include "engine32/AdvSys3.h"
 #include "engine32/Pinpai.h"
 #include "engine32/AbogadoPowers.h"
 #include "engine32/R11.h"
@@ -42,6 +44,7 @@
 #include "engine32/ANOS.h"
 #include "engine32/FrontWing.h"
 #include "engine32/TAKUYO.h"
+#include "engine32/GSS.h"
 #include "engine32/GSX.h"
 #include "engine32/TYPEMOON.h"
 #include "engine32/GLuer.h"
@@ -223,6 +226,7 @@
 #include "engine32/DAC.h"
 #include "engine32/ACTGS.h"
 #include "engine32/e_Erekiteru.h"
+#include "engine32/Bakin.h"
 #include "NoEngine.h"
 #include "engines/unity/unity.h"
 #include "engines/lua/lua51.h"
@@ -471,6 +475,7 @@ std::vector<ENGINE *> check_engines()
         new FrontWing2,
         new RScript,
         new TYPEMOON,
+        new GSS,
         new TAKUYO,
         new MixwillSoft,
         new MerRouge,
@@ -507,5 +512,8 @@ std::vector<ENGINE *> check_engines()
         new ivory,
         new AZSystem,
         new RibbonMagic,
+        new CODEPINK,
+        new Bakin,
+        new AdvSys3,
     };
 }

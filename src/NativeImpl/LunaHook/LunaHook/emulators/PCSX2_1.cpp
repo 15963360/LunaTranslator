@@ -111,6 +111,13 @@ namespace
         strReplace(s, "#r");
         buffer->from(s);
     }
+    void SLPM65370(TextBuffer *buffer, HookParam *hp)
+    {
+        auto s = buffer->strA();
+        s = re::sub(s, R"((\x81\x40)*\n(\x81\x40)*)");
+        s = re::sub(s, R"(^(\x81\x40)*)");
+        buffer->from(s);
+    }
     void FSLPM65914(TextBuffer *buffer, HookParam *hp)
     {
         auto s = buffer->strAW();
@@ -258,7 +265,7 @@ namespace
         auto s = buffer->strAW();
         s = re::sub(s, LR"(\{(.*?)\}\[(.*?)\])", L"$1");
         s = re::sub(s, L"%CG(.*?)%CE");
-        s = re::sub(s, L"%[A-Z]+");
+        s = re::sub(s, L"%[A-Z]+[0-9]*");
         buffer->fromWA(s);
         StringFilter(buffer, TEXTANDLEN("\x81\xe8"));
         StringReplacer(buffer, TEXTANDLEN("\x84\xa5\x84\xa7"), TEXTANDLEN("\x81\x5c\x81\x5c"));
@@ -2719,6 +2726,12 @@ namespace
             buffer->from_t(ch);
         }
     }
+    void SLPM55223(TextBuffer *buffer, HookParam *hp)
+    {
+        if ((WORD)PCSX2_REG(a2) != 0xffff)
+            return buffer->clear();
+        NewLineCharFilterA(buffer, hp);
+    }
     void SLPM66841(TextBuffer *buffer, HookParam *hp)
     {
         if ((DWORD)PCSX2_REG(t2) != 0)
@@ -2745,6 +2758,8 @@ struct emfuncinfoX
     emfuncinfo info;
 };
 static const emfuncinfoX emfunctionhooks_1[] = {
+    // ナデプロ！！ ～キサマも声優やってみろ！～
+    {0x1897B8, {FULL_STRING, PCSX2_REG_OFFSET(a1), 0, 0, SLPM55223, "SLPM-55223"}},
     // 召しませ浪漫茶房
     {0x19fd30, {0, 0, 0, SLPM65737add, 0, "SLPM-65737"}}, // EvMsgWin_AddStr a0=JIS串
     {0x1a0010, {0, 0, 0, SLPM65737add, 0, "SLPM-65737"}}, // EvMsgWin_SetNameStr a0=名
@@ -2786,6 +2801,8 @@ static const emfuncinfoX emfunctionhooks_1[] = {
     {0x17e928, {USING_CHAR | CODEC_UTF16, PCSX2_REG_OFFSET(a1), 0, DevilSummonerGlyph, 0, "SLPM-66246"}},
     // デビルサマナー 葛葉ライドウ 対 アバドン王 Plus
     {0x193720, {USING_CHAR | CODEC_UTF16, PCSX2_REG_OFFSET(a1), 0, DevilSummonerGlyph, 0, "SLPM-66679"}},
+    // テニスの王子様 SWEAT&TEARS 2
+    {0x15C430, {FULL_STRING, PCSX2_REG_OFFSET(a1), 0, 0, SLPM65370, "SLPM-65370"}},
     // テニスの王子様 ドキドキサバイバル 山麓のMystic
     {0x15e1b0, {USING_CHAR | CODEC_UTF16, PCSX2_REG_OFFSET(a3), 0, SLPM66219<1>, 0, "SLPM-66608"}},
     // テニスの王子様 ～学園祭の王子様～
@@ -3302,6 +3319,8 @@ static const emfuncinfoX emfunctionhooks_1[] = {
     {0x1A1528, {0, PCSX2_REG_OFFSET(s3), 0, 0, SLPM55197, "SLPM-66988"}},
     // Memories Off 6 Next Relation
     {0x17F334, {0, PCSX2_REG_OFFSET(v1), 0, 0, SLPM55197, "SLPM-55197"}},
+    // Your Memories Off ～Girls Style～
+    {0x1DC840, {FULL_STRING, PCSX2_REG_OFFSET(a1), 0, 0, SLPM55170, "SLPM-66928"}},
     // メモオフみっくす
     {0x1943860, {DIRECT_READ, 0, 0, 0, SLPS25278, "SLPS-25278"}},
     // メルティブラッド アクトレスアゲイン

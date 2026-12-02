@@ -279,7 +279,7 @@
         "DeckNameS": [
             "lunadeck"
         ],
-        "tags": []
+        "tags_2": {}
     },
     "global_namemap2": [],
     "toolbutton": {
@@ -420,7 +420,7 @@
             "ocr_once_1": {
                 "use": true,
                 "tip": "进行一次OCR",
-                "icon": "fa.crop",
+                "icon": "fa.cut",
                 "align": 2
             },
             "ocr_once_follow": {
@@ -797,6 +797,9 @@
             },
             "recordwindow": {
                 "name": "窗口录制"
+            },
+            "cleartext": {
+                "name": "清空"
             }
         }
     },
@@ -1127,11 +1130,6 @@
             "name": "jpdb",
             "langs": ["ja"]
         },
-        "japandict": {
-            "use": true,
-            "name": "JapanDict",
-            "langs": ["ja"]
-        },
         "weblio": {
             "use": true,
             "name": "weblio",
@@ -1159,8 +1157,6 @@
                 "frequency_penalty_use": false,
                 "reasoning_effort": "none",
                 "reasoning_effort_use": false,
-                "thinking.type": "disabled",
-                "thinking.type.use": false,
                 "user_user_prompt_1": "",
                 "use_user_user_prompt": false,
                 "use_ref_dict": false,
@@ -1173,18 +1169,6 @@
                 "customparams": []
             },
             "argstype": {
-                "thinking.type": {
-                    "type": "combo",
-                    "refswitch": "thinking.type.use",
-                    "internal": [
-                        "disabled",
-                        "enabled"
-                    ],
-                    "list": [
-                        "disabled",
-                        "enabled"
-                    ]
-                },
                 "reasoning_effort": {
                     "type": "combo",
                     "refswitch": "reasoning_effort_use",
@@ -1499,6 +1483,14 @@
             "name": "大模型通用接口",
             "is_gpt_like": true
         },
+        "opencode": {
+            "type": "api",
+            "use": false,
+            "color": "blue",
+            "name": "opencode",
+            "is_gpt_like": true,
+            "useproxy": false
+        },
         "microsoft": {
             "use": false,
             "color": "gray",
@@ -1522,12 +1514,6 @@
             "color": "#ff0000",
             "name": "谷歌"
         },
-        "ModernMt": {
-            "use": false,
-            "color": "#ff0000",
-            "useproxy": false,
-            "name": "ModernMt"
-        },
         "qqTranSmart": {
             "use": false,
             "color": "#ff0000",
@@ -1545,12 +1531,6 @@
             "color": "#0000ff",
             "useproxy": false,
             "name": "阿里"
-        },
-        "youdaodict": {
-            "use": false,
-            "useproxy": false,
-            "color": "#95a5ff",
-            "name": "有道"
         },
         "caiyun": {
             "use": false,

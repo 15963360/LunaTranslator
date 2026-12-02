@@ -457,14 +457,24 @@ class TextBrowser(QWidget, dataget):
         menu.addAction(drag)
         menu.addAction(hide)
         menu.addAction(wheel)
+        # 渲染引擎切换（同历史文本 Qt 模式菜单；处理器在 wrapper 上，
+        # 与设置页互相同步）。浏览器插件两项只在 webview 模式有意义，
+        # 不进 Qt 菜单
+        useweb = LAction("使用Webview2显示", menu)
+        useweb.setCheckable(True)
+        # 本菜单只在 Qt 引擎激活时出现，恒为关
+        useweb.setChecked(False)
+        menu.addSeparator()
+        menu.addAction(useweb)
         action = menu.exec(QCursor.pos())
         if action == search:
-            self.parent().clear(False)
-            gobject.base.currenttext = ""
+            gobject.base.translation_ui.cleartextarea()
         elif extras.get(action):
             extras[action]()
         elif action == setting:
             gobject.base.settin_ui_showsignal.emit()
+        elif action == useweb:
+            self.parent().menuswitchengine()
         elif action == drag:
             globalconfig["dragable"] = drag.isChecked()
         elif action == hide:
@@ -776,6 +786,10 @@ class TextBrowser(QWidget, dataget):
         self.showatcenterflag = center
         self.parent().refreshcontent()
 
+    def showatright(self, right):
+        # 对齐在 _getqalignment 里实时读配置，这里只需重绘
+        self.parent().refreshcontent()
+
     def showtextareabackground(self, show):
         self.drawtextarealabel.setVisible(show)
 
@@ -1019,7 +1033,13 @@ class TextBrowser(QWidget, dataget):
         self.cleared = False
 
     def _getqalignment(self, atcenter):
-        return Qt.AlignmentFlag.AlignCenter if atcenter else Qt.AlignmentFlag.AlignLeft
+        if atcenter:
+            return Qt.AlignmentFlag.AlignCenter
+        return (
+            Qt.AlignmentFlag.AlignRight
+            if globalconfig.get("showatright", False)
+            else Qt.AlignmentFlag.AlignLeft
+        )
 
     def _textbrowser_append(
         self, texttype: TextType, text: str, tag: list, color: ColorControl, klass: str
