@@ -387,17 +387,17 @@ class chatgptlike(cishubase):
                 acc += delta
                 yield self._wrap_gpt_result(acc)
         else:
-            isreasoning = False
             for json_data in stream_event_parser(response):
                 try:
-                    delta = json_data["choices"][0].get("delta", {})
+                    # 流式末尾仅含 usage 的数据包 choices 为空列表，直接跳过
+                    if not json_data.get("choices"):
+                        continue
+                    delta = json_data["choices"][0].get("delta") or {}
                     msg = delta.get("content")
                     reasoning = delta.get("reasoning_content")
                     if reasoning:
-                        isreasoning = True
                         think += reasoning
                     elif msg:
-                        isreasoning = False
                         acc += msg
                     else:
                         continue
