@@ -1114,7 +1114,22 @@
             "canGetUrl": false,
             "use": true,
             "name": "Moji辞书",
-            "langs": ["ja"]
+            "langs": ["ja"],
+            "args": {
+                "session_token": "",
+                "username": ""
+            },
+            "argstype": {
+                "session_token": {
+                    "name": "账号登录",
+                    "type": "custom",
+                    "function": "moji_account_widget",
+                    "rank": 1
+                },
+                "username": {
+                    "hide": true
+                }
+            }
         },
         "youdao": {
             "use": true,
