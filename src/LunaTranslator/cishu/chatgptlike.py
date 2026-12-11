@@ -283,15 +283,15 @@ class chatgptlike(cishubase):
             text = text[:8000] + "\n..."
         return text
 
-    def _wrap_gpt_result(self, resp, think=""):
+    def _wrap_gpt_result(self, resp, think="", include_think=True):
         """结果后处理（search 的流式中间态与最终结果共用）：think 折叠
-        块 + markdown 转 html。"""
-        m = re.match(r"^<think>([\s\S]*?)</think>", resp)
+        块 + markdown 转 html；include_think=False 时剥离思考块。"""
+        m = re.match(r"^\s*<think>([\s\S]*?)</think>\s*", resp)
         if m:
             think = (think + m.group(1)) if think else m.group(1)
             resp = resp[m.end() :]
         html = NativeUtils.Markdown2Html(resp)
-        if think:
+        if include_think and think:
             html = (
                 '<details style="border:2px solid"><summary style="text-align:center;background-color:pink;">Thinking</summary>{}</details>'.format(
                     NativeUtils.Markdown2Html(think)
@@ -377,6 +377,7 @@ class chatgptlike(cishubase):
         )
         think = ""
         acc = ""
+        no_save_thinking = self.config.get("no_save_thinking", False)
         if apitype == APIType.gemini:
             # parseresponsegemini 已滤 thought 部分
             for delta in parseresponsegemini(response, False):
@@ -394,7 +395,7 @@ class chatgptlike(cishubase):
                         continue
                     delta = json_data["choices"][0].get("delta") or {}
                     msg = delta.get("content")
-                    reasoning = delta.get("reasoning_content")
+                    reasoning = delta.get("reasoning_content") or delta.get("reasoning")
                     if reasoning:
                         think += reasoning
                     elif msg:
@@ -404,6 +405,8 @@ class chatgptlike(cishubase):
                     yield self._wrap_gpt_result(acc, think)
                 except:
                     raise Exception(json_data)
+        if no_save_thinking:
+            return self._wrap_gpt_result(acc, "", include_think=False)
 
 
 Cishu = chatgptlike

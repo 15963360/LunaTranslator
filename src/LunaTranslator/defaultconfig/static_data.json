@@ -388,14 +388,8 @@
         "audio_for_example_sentence",
         "screenshot",
         "remarks",
-        "dictionaryInfo",
         "dictionaryContent",
-        "luna_reserved_1",
-        "luna_reserved_2",
-        "luna_reserved_3",
-        "user_custom_1",
-        "user_custom_2",
-        "user_custom_3"
+        "user_custom_1"
     ],
     "textrender": {
         "textbrowser": [

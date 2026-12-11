@@ -11,7 +11,7 @@ import functools
 import os
 import base64
 import uuid, threading
-from urllib.parse import quote
+from html import escape as html_escape
 from traceback import print_exc
 import qtawesome
 import requests
@@ -326,37 +326,86 @@ class AnkiWindow(QWidget):
         if idx == 3:
             self.refreshhtml.emit()
 
-    def parse_template(self, template: str, data):
-        result = ""
+    def _find_matching_block_end(self, template: str, tag: str, search_from: int):
+        """在模板中查找与 {{#tag}} / {{^tag}} 配对的 {{/tag}} 位置，支持同名嵌套。"""
+        depth = 1
+        pos = search_from
+        close_tok = "{{/{}}}".format(tag)
+        while pos < len(template):
+            nxt = template.find("{{", pos)
+            if nxt == -1:
+                return -1, -1
+            end = template.find("}}", nxt + 2)
+            if end == -1:
+                return -1, -1
+            inner = template[nxt + 2 : end].strip()
+            if inner in ("#" + tag, "^" + tag):
+                depth += 1
+            elif inner == "/" + tag:
+                depth -= 1
+                if depth == 0:
+                    return nxt, end + 2
+            pos = end + 2
+        return -1, -1
+
+    def parse_template(self, template: str, data, front_html: str = ""):
+        """解析 Anki 原生 Mustache 模板语法（支持 {{#F}}、{{^F}}、{{FrontSide}}、{{F}}）。"""
+        result = []
         i = 0
         while i < len(template):
-            if template[i : i + 2] == "{{":
-                end_index = template.find("}}", i + 2)
-                if end_index != -1:
-                    field = template[i + 2 : end_index].strip()
-                    if field in data:
-                        result += str(data[field])
-                    # else:
-                    #     result += template[i : end_index + 2]
-                    i = end_index + 2
-                else:
-                    result += template[i:]
-                    break
-            else:
-                result += template[i]
-                i += 1
-        return result
+            start = template.find("{{", i)
+            if start == -1:
+                result.append(template[i:])
+                break
+            result.append(template[i:start])
+            end_index = template.find("}}", start + 2)
+            if end_index == -1:
+                result.append(template[start:])
+                break
+            token = template[start + 2 : end_index].strip()
+            after = end_index + 2
+            if token.startswith(("#", "^")):
+                kind = token[0]
+                field = token[1:].strip()
+                close_start, close_end = self._find_matching_block_end(
+                    template, field, after
+                )
+                if close_start != -1:
+                    val = str(data.get(field, "")).strip()
+                    cond = bool(val) if kind == "#" else not bool(val)
+                    if cond:
+                        result.append(
+                            self.parse_template(
+                                template[after:close_start], data, front_html
+                            )
+                        )
+                    i = close_end
+                    continue
+            elif token.startswith("/"):
+                i = after
+                continue
+            elif token == "FrontSide":
+                result.append(front_html)
+                i = after
+                continue
+            if token in data:
+                result.append(str(data[token]))
+            i = after
+        return "".join(result)
 
     def refreshhtmlfunction(self):
-        html = (self.fronttext, self.backtext)[
-            self.previewtab.currentIndex()
-        ].toPlainText()
         model_css = self.csstext.toPlainText()
         text_fields, medias = self.getfieldsdataall()
         text_fields.update(
             self.parseaudiopictures(medias.get("audio", []), medias.get("picture", []))
         )
-        html = self.parse_template(html, text_fields)
+        front_html = self.parse_template(self.fronttext.toPlainText(), text_fields)
+        if self.previewtab.currentIndex() == 0:
+            html = front_html
+        else:
+            html = self.parse_template(
+                self.backtext.toPlainText(), text_fields, front_html=front_html
+            )
         html = '<style>{}</style><div class="card">{}</div>'.format(model_css, html)
         self.htmlbrowser.setHtml(html)
 
@@ -411,16 +460,28 @@ class AnkiWindow(QWidget):
             object.setPlainText(text)
 
     def makedictionaryHTML(self, dictionarys):
+        """生成直接可读的原生 HTML 辞书内容；单辞书直出，多辞书用原生 details 折叠。"""
         if not dictionarys:
             return ""
-        htmlcontents = ""
-        for iiii in range(len(dictionarys)):
-            htmlcontents += (
-                '<div id="luna_dict_tab_{}" class="tab-pane">{}</div>'.format(
-                    dictionarys[iiii]["dict"], dictionarys[iiii]["content"]
+        if len(dictionarys) == 1:
+            d = dictionarys[0]
+            return d["content"] + self.refsearchw.wordviewer.loadmdictfoldstate(
+                d["dict"]
+            )
+        sections = []
+        for idx, d in enumerate(dictionarys):
+            dict_id = html_escape(str(d["dict"]), quote=True)
+            name = html_escape(str(dynamiccishuname(d["dict"])))
+            content = d["content"] + self.refsearchw.wordviewer.loadmdictfoldstate(
+                d["dict"]
+            )
+            open_attr = " open" if idx == 0 else ""
+            sections.append(
+                '<details class="luna-dict-section" data-dict="{}"{}><summary class="luna-dict-title">{}</summary><div class="luna-dict-body">{}</div></details>'.format(
+                    dict_id, open_attr, name, content
                 )
             )
-        return htmlcontents
+        return "\n".join(sections)
 
     def loadfileds(self):
         word = self.currentword
@@ -439,21 +500,10 @@ class AnkiWindow(QWidget):
                     collect.append(hira.word)
             example = "".join(collect)
         ruby = self.zhuyinedit.toPlainText()
-        dictionaryInfo = []
-        dictionaryContent = {}
-        for _ in dictionarys:
-            dictionaryInfo.append(
-                {"dict": _["dict"], "name": dynamiccishuname(_["dict"])}
-            )
-
-            dictionaryContent[_["dict"]] = quote(
-                _["content"] + self.refsearchw.wordviewer.loadmdictfoldstate(_["dict"])
-            )
         fields = {
             "word": word,
             "rubytextHtml": ruby,
-            "dictionaryContent": json.dumps(dictionaryContent),
-            "dictionaryInfo": json.dumps(dictionaryInfo, ensure_ascii=False),
+            "dictionaryContent": self.makedictionaryHTML(dictionarys),
             "example_sentence": example.replace("\n", "<br>"),
             "remarks": remarks.replace("\n", "<br>"),
         }

@@ -1179,6 +1179,7 @@
                 "附带前文句子数": 0,
                 "use_ctx_prompt": true,
                 "ctx_prompt": "",
+                "no_save_thinking": false,
                 "s": "",
                 "s2": "",
                 "customparams": []
@@ -1239,6 +1240,11 @@
                     "rank": 5.12,
                     "desc": "「附带前文句子数」>0 时追加到 system prompt 末尾，说明 {context} 的用途。留空使用默认值",
                     "placeholder": "The user message may include several sentences that appeared before the current sentence, provided as context. The context sentences are for reference only: use them to determine which meaning of the word is appropriate in this situation, but do not translate or explain the context sentences themselves."
+                },
+                "no_save_thinking": {
+                    "name": "不保存思考过程",
+                    "type": "switch",
+                    "rank": 5.13
                 },
                 "s": {
                     "type": "split",
