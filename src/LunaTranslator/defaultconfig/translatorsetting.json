@@ -794,7 +794,7 @@
 				"type": "combo",
 				"internal": [
 					"auto",
-					"Hy-MT2",
+					"Hy-MT3",
 					"Index-Translate",
 					"GalTransl",
 					"SakuraLLM v0.9",
@@ -804,7 +804,7 @@
 				],
 				"list": [
 					"自动",
-					"Hy-MT2",
+					"Hy-MT3",
 					"Index-Translate",
 					"GalTransl",
 					"SakuraLLM v0.9",

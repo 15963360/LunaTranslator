@@ -1529,12 +1529,6 @@
             "color": "#ff0000",
             "name": "谷歌"
         },
-        "qqTranSmart": {
-            "use": false,
-            "color": "#ff0000",
-            "useproxy": false,
-            "name": "qqTranSmart"
-        },
         "googleapi": {
             "type": "api",
             "use": false,
@@ -1546,6 +1540,12 @@
             "color": "#0000ff",
             "useproxy": false,
             "name": "阿里"
+        },
+        "youdaodict": {
+            "use": false,
+            "useproxy": false,
+            "color": "#95a5ff",
+            "name": "有道"
         },
         "caiyun": {
             "use": false,
@@ -1648,12 +1648,6 @@
             "useproxy": false,
             "color": "blue",
             "name": "yandex"
-        },
-        "qqimt": {
-            "use": false,
-            "useproxy": false,
-            "color": "blue",
-            "name": "qqimt"
         },
         "xiaoniu": {
             "type": "api",
